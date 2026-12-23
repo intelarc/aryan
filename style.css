@@ -154,6 +154,8 @@ body::after {
   color: var(--fg-muted);
   font-family: inherit;
   font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -505,18 +507,24 @@ body::after {
   display: block;
 }
 
+.mob-sub,
+.mob-disc {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .wrap {
-    padding: 12px 10px 24px;
+    padding: 12px 12px 56px;
   }
 
   .header {
     gap: 8px;
+    align-items: flex-start;
   }
 
   .meta-line {
     font-size: 11px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .toolbar {
@@ -540,7 +548,7 @@ body::after {
   }
 
   .input-num {
-    width: 68px;
+    width: 70px;
   }
 
   .btn {
@@ -548,9 +556,22 @@ body::after {
     font-size: 12px;
   }
 
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .deals-table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+
   .col-val,
   .col-cat,
-  .col-saved {
+  .col-pct,
+  .col-was,
+  .col-saved,
+  .col-notes {
     display: none;
   }
 
@@ -559,23 +580,54 @@ body::after {
     width: auto;
   }
 
-  .deals-table {
-    font-size: 12.5px;
-    table-layout: auto;
+  .col-price {
+    width: 86px;
+    vertical-align: top;
   }
 
   .deals-table thead th {
-    padding: 7px 6px;
+    padding: 7px 4px;
     font-size: 10.5px;
   }
 
   .deals-table td {
-    padding: 8px 6px;
+    padding: 9px 4px;
+    vertical-align: top;
   }
 
   .prod-link {
     display: block;
     line-height: 1.35;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  .mob-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  .mob-cat {
+    color: var(--fg-dim);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mob-disc {
+    display: block;
+    margin-top: 3px;
+  }
+
+  .steam-disc {
+    font-size: 11px;
+    padding: 1px 5px;
   }
 
   .about-row {
@@ -596,23 +648,6 @@ body::after {
 
   .socials a {
     padding: 6px;
-  }
-}
-
-@media (max-width: 520px) {
-  .col-was,
-  .col-notes {
-    display: none;
-  }
-
-  .deals-table thead th,
-  .deals-table td {
-    padding: 8px 5px;
-  }
-
-  .steam-disc {
-    font-size: 11px;
-    padding: 1px 4px;
   }
 }
 

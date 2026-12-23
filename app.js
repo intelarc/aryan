@@ -178,13 +178,20 @@
           ? `<button type="button" class="code-chip" data-copy="${esc(d.code)}" title="Click to copy ${esc(d.code)}">${esc(d.code)}</button>`
           : '';
 
+        const mobMetaParts = [];
+        if (d.was) mobMetaParts.push(`<span class="price-was">$${d.was.toFixed(2)}</span>`);
+        if (d.code) mobMetaParts.push(codeHtml);
+        if (d.category) mobMetaParts.push(`<span class="mob-cat">${esc(d.category)}</span>`);
+        const mobSubHtml = mobMetaParts.length ? `<div class="mob-sub">${mobMetaParts.join('')}</div>` : '';
+        const mobDiscHtml = d.pct > 0 ? `<div class="mob-disc">${discHtml}</div>` : '';
+
         return `
           <tr>
             <td class="col-val">${d.score.toFixed(0)}</td>
             <td class="col-cat" title="${esc(d.category)}">${esc(d.category)}</td>
-            <td class="col-prod"><a class="prod-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.product)}</a></td>
+            <td class="col-prod"><a class="prod-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.product)}</a>${mobSubHtml}</td>
             <td class="col-pct num">${discHtml}</td>
-            <td class="col-price num price-sale">$${d.price.toFixed(2)}</td>
+            <td class="col-price num price-sale"><div>$${d.price.toFixed(2)}</div>${mobDiscHtml}</td>
             <td class="col-was num price-was">${wasHtml}</td>
             <td class="col-saved num">${savedHtml}</td>
             <td class="col-notes" title="${esc(d.notes)}">${codeHtml}${esc(d.notes)}</td>
