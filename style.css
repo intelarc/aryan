@@ -133,6 +133,14 @@ body::after {
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   color: var(--fg-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+}
+
+.meta-chunk {
+  white-space: nowrap;
 }
 
 .meta-line .dot {
@@ -507,6 +515,45 @@ body::after {
   display: block;
 }
 
+.nz-flag {
+  display: inline-block;
+  width: 24px;
+  height: 12px;
+  object-fit: cover;
+  border-radius: 1.5px;
+  opacity: 0.95;
+  vertical-align: middle;
+}
+
+.about-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.revolut-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 13px;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  background: #0075eb;
+  border-color: #0075eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.revolut-btn:hover {
+  background: #1a85f5;
+  border-color: #1a85f5;
+  color: #ffffff;
+}
+
 .mob-sub,
 .mob-disc {
   display: none;
@@ -630,60 +677,30 @@ body::after {
     padding: 1px 5px;
   }
 
+  .about {
+    margin-top: 22px;
+    padding-top: 16px;
+  }
+
   .about-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
   }
 
   .footer {
+    margin-top: 18px;
+    padding-top: 14px;
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
   }
 
   .socials {
-    gap: 14px;
+    gap: 18px;
   }
 
   .socials a {
-    padding: 6px;
+    padding: 4px 0;
   }
-}
-
-.nz-flag {
-  display: inline-block;
-  width: 24px;
-  height: 12px;
-  object-fit: cover;
-  border-radius: 1.5px;
-  opacity: 0.95;
-  vertical-align: middle;
-}
-
-.about-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.revolut-btn {
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 14px;
-  font-size: 12px;
-  letter-spacing: -0.01em;
-  background: #0075eb;
-  border-color: #0075eb;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.revolut-btn:hover {
-  background: #1a85f5;
-  border-color: #1a85f5;
-  color: #ffffff;
 }
