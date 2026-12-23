@@ -1,0 +1,554 @@
+/* aryanpcs.com — PB Tech Deals
+   Zero animations. Zero card boxes. Exact meowpcs.com dark backdrop + SteamDB price table. */
+
+:root {
+  --bg: #07080d;
+  --fg: #f4f5f8;
+  --fg-muted: rgba(244, 245, 248, 0.56);
+  --fg-dim: rgba(244, 245, 248, 0.34);
+
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --row-hover: rgba(255, 255, 255, 0.035);
+  --thead-bg: #0a0c13;
+  --input-bg: rgba(7, 8, 13, 0.85);
+
+  --steam-bg: #4c6b22;
+  --steam-fg: #a4d007;
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  letter-spacing: -0.01em;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.4;
+  position: relative;
+}
+
+/* Exact meowpcs.com dark diagonal gradient (deepened slightly for readability) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    152deg,
+    #0e1120 0%,
+    #0a0c16 22%,
+    #07080d 46%,
+    #08070f 72%,
+    #110c1b 100%
+  );
+}
+
+/* Exact meowpcs.com OLED anti-banding grain overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.wrap {
+  position: relative;
+  z-index: 4;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 14px 20px 28px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header + Inline Metadata Line (zero boxes) */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.brand-mark {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.brand-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-sep {
+  color: var(--fg-dim);
+  font-weight: 400;
+  margin: 0 2px;
+}
+
+.meta-line {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+.meta-line .dot {
+  margin: 0 4px;
+  color: var(--fg-dim);
+}
+
+.meta-green {
+  color: var(--steam-fg);
+}
+
+/* Flat Buttons */
+.btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  color: var(--fg);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: var(--row-hover);
+}
+
+/* Flat Unboxed Filter Toolbar */
+.toolbar {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.input {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.input::placeholder {
+  color: var(--fg-dim);
+}
+
+.input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.input-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+}
+
+.input-select {
+  cursor: pointer;
+}
+
+.input-select option {
+  background: #0b0d14;
+  color: var(--fg);
+}
+
+.input-num {
+  width: 72px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.field-inline,
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.check-inline {
+  cursor: pointer;
+  user-select: none;
+}
+
+.check-inline input {
+  margin: 0;
+  accent-color: #a4d007;
+  cursor: pointer;
+}
+
+/* Full-Width Unboxed Table */
+.table-wrap {
+  overflow-x: auto;
+  flex: 1;
+}
+
+.deals-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+  background: transparent;
+}
+
+.deals-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--thead-bg);
+  border-bottom: 1px solid var(--line-strong);
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.deals-table thead th.sortable {
+  cursor: pointer;
+}
+
+.deals-table thead th.sortable:hover,
+.deals-table thead th.sort-active {
+  color: var(--fg);
+}
+
+.sort-ind {
+  display: inline-block;
+  width: 10px;
+  margin-left: 2px;
+  font-size: 9px;
+  color: var(--steam-fg);
+}
+
+.deals-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.deals-table tbody tr:hover {
+  background: var(--row-hover);
+}
+
+.deals-table td {
+  padding: 6px 10px;
+  vertical-align: middle;
+}
+
+.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.col-val {
+  width: 52px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #a1a1aa;
+}
+
+.col-cat {
+  color: var(--fg-muted);
+  white-space: nowrap;
+  max-width: 185px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-prod {
+  min-width: 260px;
+}
+
+.prod-link {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.prod-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Steam Discount Badge */
+.steam-disc {
+  display: inline-block;
+  background: var(--steam-bg);
+  color: var(--steam-fg);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  line-height: 1.3;
+}
+
+.price-sale {
+  color: #f4f5f8;
+  font-weight: 600;
+}
+
+.price-was {
+  color: #71717a;
+  text-decoration: line-through;
+}
+
+.price-saved {
+  color: #4ade80;
+}
+
+.muted-dash {
+  color: var(--fg-dim);
+}
+
+.col-notes {
+  color: var(--fg-muted);
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-chip {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 6px;
+  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.code-chip:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 32px 10px !important;
+  color: var(--fg-muted);
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+
+/* Minimal Unboxed About Section */
+.about {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.about h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+
+.about p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(244, 245, 248, 0.78);
+}
+
+.about p strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* Minimal Footer with meowpcs.com Socials */
+.footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footer-left {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+  color: var(--fg-muted);
+}
+
+.footer-left .dot {
+  margin: 0 4px;
+  color: var(--fg-dim);
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.socials a {
+  display: inline-flex;
+  color: var(--fg);
+  opacity: 0.78;
+  padding: 4px;
+}
+
+.socials a:hover {
+  opacity: 1;
+}
+
+.socials a:active {
+  opacity: 0.6;
+}
+
+.socials svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+/* Instant Non-Animated Toast */
+.toast {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  background: #0a0c13;
+  border: 1px solid var(--line-strong);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  z-index: 40;
+}
+
+.toast.show {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    padding: 12px 12px 24px;
+  }
+
+  .col-cat,
+  .col-val {
+    display: none;
+  }
+}
+
+.nz-flag {
+  display: inline-block;
+  width: 24px;
+  height: 12px;
+  object-fit: cover;
+  border-radius: 1.5px;
+  opacity: 0.95;
+  vertical-align: middle;
+}
+
+.about-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.revolut-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  background: #0075eb;
+  border-color: #0075eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.revolut-btn:hover {
+  background: #1a85f5;
+  border-color: #1a85f5;
+  color: #ffffff;
+}

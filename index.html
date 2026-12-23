@@ -1,29 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07080d">
-<meta http-equiv="refresh" content="0; url=https://meowpcs.com/">
-<link rel="canonical" href="https://meowpcs.com/">
-<title>meowpcs.com</title>
-<script>window.location.replace("https://meowpcs.com/");</script>
-<style>
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #07080d;
-    color: #f4f5f8;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  a { color: #f4f5f8; text-decoration: none; opacity: 0.7; }
-  a:hover { opacity: 1; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090f" />
+  <title>aryanpcs.com / PBTech Deals</title>
+  <meta name="description" content="PBTech Boxing Day & All Sales deal index for ChoiceCheapies NZ | aryanpcs.com" />
+  <link rel="icon" type="image/png" href="nz.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <a href="https://meowpcs.com/">meowpcs.com</a>
+  <div class="wrap">
+    <!-- Minimal Header -->
+    <header class="header">
+      <div class="header-left">
+        <a href="./" class="brand">
+          <img src="nz.png" alt="New Zealand" class="nz-flag" width="24" height="12" />
+          <span class="brand-title">pbtech deals</span>
+        </a>
+        <div class="meta-line" aria-label="Deal summary">
+          <span id="stat-total">—</span> deals
+          <span class="dot">&middot;</span>
+          best drop <span class="meta-green" id="stat-max-pct">—</span>
+          <span class="dot">&middot;</span>
+          max saved <span class="meta-green" id="stat-max-saved">—</span>
+          <span class="dot">&middot;</span>
+          showing <span id="stat-showing">—</span>
+        </div>
+      </div>
+      <button type="button" id="export-csv" class="btn">Export CSV</button>
+    </header>
+
+    <!-- Flat Filter Toolbar -->
+    <section class="toolbar" aria-label="Filters">
+      <input
+        id="search-input"
+        class="input input-search"
+        type="search"
+        placeholder="Search product, brand, OLED, 240Hz, EARLYBD... (/)"
+        autocomplete="off"
+      />
+
+      <select id="category-filter" class="input input-select" aria-label="Category">
+        <option value="ALL">All Categories</option>
+      </select>
+
+      <select id="sort-select" class="input input-select" aria-label="Sort">
+        <option value="score:desc">Sort: Best Value</option>
+        <option value="pct:desc">Sort: Highest % Off</option>
+        <option value="saved:desc">Sort: Biggest $ Saved</option>
+        <option value="price:asc">Sort: Price Low → High</option>
+        <option value="price:desc">Sort: Price High → Low</option>
+      </select>
+
+      <label class="field-inline">
+        <span>Max $</span>
+        <input id="max-price" class="input input-num" type="number" min="0" step="10" placeholder="Any" />
+      </label>
+
+      <label class="check-inline">
+        <input id="only-was" type="checkbox" />
+        <span>Has "Was"</span>
+      </label>
+
+      <label class="check-inline">
+        <input id="only-code" type="checkbox" />
+        <span>Promo code</span>
+      </label>
+    </section>
+
+    <!-- Full-Width Unboxed Price Table -->
+    <main class="table-wrap" aria-label="Deals table">
+      <table class="deals-table">
+        <thead>
+          <tr>
+            <th class="col-val sortable" data-sort="score">Val <span class="sort-ind"></span></th>
+            <th class="col-cat sortable" data-sort="category">Category <span class="sort-ind"></span></th>
+            <th class="col-prod sortable" data-sort="product">Product <span class="sort-ind"></span></th>
+            <th class="col-pct num sortable" data-sort="pct">% Off <span class="sort-ind"></span></th>
+            <th class="col-price num sortable" data-sort="price">Sale <span class="sort-ind"></span></th>
+            <th class="col-was num sortable" data-sort="was">Was <span class="sort-ind"></span></th>
+            <th class="col-saved num sortable" data-sort="saved">Saved <span class="sort-ind"></span></th>
+            <th class="col-notes">Code / Notes</th>
+          </tr>
+        </thead>
+        <tbody id="deals-tbody">
+          <tr><td colspan="8" class="empty-cell">Loading deals…</td></tr>
+        </tbody>
+      </table>
+      <div class="table-footer" id="table-footer" hidden>
+        <span id="table-footer-info"></span>
+        <button type="button" id="show-all-btn" class="btn">Show All</button>
+      </div>
+    </main>
+
+    <!-- Minimal About Section (unboxed, 1px hairline) -->
+    <section class="about" aria-label="About">
+      <div class="about-row">
+        <div>
+          <h2>About</h2>
+          <p>My name is <strong>Aryan Narayan</strong>. I'm a student pursuing a job in networking / IT.</p>
+        </div>
+        <a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer" class="btn revolut-btn">Support Me</a>
+      </div>
+    </section>
+
+    <!-- Minimal Footer with meowpcs.com Socials -->
+    <footer class="footer">
+      <div class="footer-left">aryanpcs.com <span class="dot">/</span> Not affiliated with PBTech.</div>
+      <nav class="socials" aria-label="Social links">
+        <a href="https://www.instagram.com/aryann06._/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@meowpcs" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </a>
+        <a href="https://x.com/alchemistaryan" target="_blank" rel="noopener noreferrer" aria-label="Twitter" title="Twitter">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a href="https://discord.gg/H4vMNrTweb" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+        </a>
+        <a href="https://steamcommunity.com/profiles/76561198840973185/" target="_blank" rel="noopener noreferrer" aria-label="Steam" title="Steam">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658a3.387 3.387 0 0 1 1.912-.59c.064 0 .127.003.19.008l2.861-4.142V8.91a4.528 4.528 0 0 1 4.524-4.524 4.528 4.528 0 0 1 4.524 4.524 4.528 4.528 0 0 1-4.524 4.524h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396a3.406 3.406 0 0 1-3.362-2.898L.453 15.106A11.98 11.98 0 0 0 11.979 24c6.627 0 12-5.373 12-12s-5.372-12-12-12zM7.54 18.21l-1.473-.61a2.54 2.54 0 0 0 4.696.369 2.541 2.541 0 0 0-1.363-3.326 2.52 2.52 0 0 0-1.894-.007l1.523.63a1.869 1.869 0 0 1-1.489 3.444zm8.4-6.278a3.016 3.016 0 0 0 3.013-3.022 3.016 3.016 0 0 0-3.013-3.013 3.016 3.016 0 0 0-3.014 3.013 3.016 3.016 0 0 0 3.014 3.022zm-2.26-3.022a2.266 2.266 0 1 1 4.531 0 2.266 2.266 0 0 1-4.531 0z"/>
+          </svg>
+        </a>
+      </nav>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
 </body>
 </html>
