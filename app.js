@@ -1,13 +1,29 @@
 (() => {
   'use strict';
 
-  const INITIAL_ROWS = 100;
+  const BATCH_SIZE = 80;
+  const SEARCH_DEBOUNCE_MS = 60;
+  const PBTECH_PRODUCT_BASE = 'https://www.pbtech.co.nz/product/';
+  const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
+  let cats = [];
+  let subs = [];
+  let codes = [];
+  let escCats = [];
+  let escSubs = [];
+  let escCodes = [];
+  let catEntries = [];
+  let allSubEntries = [];
+  let catSubEntries = [];
 
   let allDeals = [];
   let currentRows = [];
-  let showAll = false;
+  let renderedCount = 0;
   let sortCol = 'score';
   let sortDir = 'desc';
+  let searchTimer = null;
+  let toastTimer = null;
+  let observer = null;
 
   const els = {
     statTotal: document.getElementById('stat-total'),
@@ -16,20 +32,22 @@
     statShowing: document.getElementById('stat-showing'),
     search: document.getElementById('search-input'),
     category: document.getElementById('category-filter'),
+    subcategory: document.getElementById('subcategory-filter'),
     sort: document.getElementById('sort-select'),
+    minDiscount: document.getElementById('min-discount'),
     maxPrice: document.getElementById('max-price'),
     onlyWas: document.getElementById('only-was'),
     onlyCode: document.getElementById('only-code'),
     tbody: document.getElementById('deals-tbody'),
+    sentinel: document.getElementById('scroll-sentinel'),
     tableFooter: document.getElementById('table-footer'),
     tableFooterInfo: document.getElementById('table-footer-info'),
-    showAllBtn: document.getElementById('show-all-btn'),
+    loadMoreBtn: document.getElementById('load-more-btn'),
     exportCsv: document.getElementById('export-csv'),
     toast: document.getElementById('toast'),
   };
 
   const ths = Array.from(document.querySelectorAll('th.sortable'));
-  let toastTimer = null;
 
   function showToast(msg) {
     els.toast.textContent = msg;
@@ -39,7 +57,9 @@
   }
 
   function esc(str) {
-    return String(str ?? '')
+    const s = String(str ?? '');
+    if (!/[&<>"']/.test(s)) return s;
+    return s
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -47,46 +67,186 @@
       .replace(/'/g, '&#39;');
   }
 
-  function enrich(raw) {
-    const price = Number(raw.price) || 0;
-    const was = raw.was != null && Number(raw.was) > price ? Number(raw.was) : null;
-    const saved = was ? +(was - price).toFixed(2) : 0;
-    const pct = was ? +((saved / was) * 100).toFixed(1) : 0;
+  function buildUrl(sku) {
+    if (!sku) return 'https://www.pbtech.co.nz/';
+    if (sku.startsWith('http://') || sku.startsWith('https://')) return sku;
+    return PBTECH_PRODUCT_BASE + sku;
+  }
+
+  function makeDeal(ci, si, product, rawPrice, rawWas, cdi, notes, sku) {
+    const price = Number(rawPrice) || 0;
+    const wasNum = rawWas != null ? Number(rawWas) : 0;
+    const was = wasNum > price ? wasNum : 0;
+    const saved = was > 0 ? Math.round((was - price) * 100) / 100 : 0;
+    const pct = was > 0 ? Math.round((saved / was) * 1000) / 10 : 0;
     const cheapBonus = price <= 20 ? 12 : price <= 50 ? 8 : price <= 130 ? 4 : 0;
-    const score = +(pct * 1.2 + Math.min(saved, 400) * 0.15 + cheapBonus).toFixed(1);
-    const category = (raw.category || 'Other').trim();
-    const product = (raw.product || '').trim();
-    const code = (raw.code || '').trim().toUpperCase();
-    const notes = (raw.notes || '').trim();
-    const url = raw.url || 'https://www.pbtech.co.nz/';
+    const score = Math.round((pct * 1.2 + Math.min(saved, 400) * 0.15 + cheapBonus) * 10) / 10;
+
+    const catStr = cats[ci] || '';
+    const subStr = si >= 0 ? (subs[si] || '') : '';
+    const codeStr = cdi >= 0 ? (codes[cdi] || '') : '';
+
     return {
-      category,
+      ci,
+      si,
+      cdi,
       product,
       price,
       was,
       saved,
       pct,
       score,
-      code,
       notes,
-      url,
-      blob: `${product} ${category} ${code} ${notes}`.toLowerCase(),
+      sku,
+      q: `${product} ${catStr} ${subStr} ${codeStr} ${notes}`.toLowerCase(),
     };
   }
 
-  function populateCategories() {
-    const counts = new Map();
-    for (const d of allDeals) {
-      counts.set(d.category, (counts.get(d.category) || 0) + 1);
+  function ingestData(raw) {
+    if (raw && !Array.isArray(raw) && raw.v === 2 && Array.isArray(raw.rows)) {
+      cats = (raw.cats || []).map((s) => String(s || 'Other').trim());
+      subs = (raw.subs || []).map((s) => String(s || '').trim());
+      codes = (raw.codes || []).map((s) => String(s || '').trim().toUpperCase());
+
+      const rows = raw.rows;
+      const len = rows.length;
+      allDeals = new Array(len);
+      for (let i = 0; i < len; i++) {
+        const r = rows[i];
+        const ci = r[0] | 0;
+        const si = r[1] != null ? (r[1] | 0) : -1;
+        const product = r[2] ? String(r[2]).trim() : '';
+        const cdi = r[5] != null ? (r[5] | 0) : 0;
+        const notes = r[6] ? String(r[6]).trim() : '';
+        const sku = r[7] ? String(r[7]).trim() : '';
+        allDeals[i] = makeDeal(ci, si, product, r[3], r[4], cdi, notes, sku);
+      }
+    } else if (Array.isArray(raw)) {
+      // Legacy array-of-objects fallback
+      const catMap = new Map();
+      const subMap = new Map();
+      const codeMap = new Map([['', 0]]);
+      cats = [];
+      subs = [];
+      codes = [''];
+
+      const getIdx = (map, arr, val) => {
+        let idx = map.get(val);
+        if (idx === undefined) {
+          idx = arr.length;
+          arr.push(val);
+          map.set(val, idx);
+        }
+        return idx;
+      };
+
+      const len = raw.length;
+      allDeals = new Array(len);
+      for (let i = 0; i < len; i++) {
+        const r = raw[i];
+        const cat = (r.category || 'Other').trim();
+        const sub = (r.subcategory || '').trim();
+        const code = (r.code || '').trim().toUpperCase();
+        const ci = getIdx(catMap, cats, cat);
+        const si = sub ? getIdx(subMap, subs, sub) : -1;
+        const cdi = code ? getIdx(codeMap, codes, code) : 0;
+        const product = (r.product || '').trim();
+        const notes = (r.notes || '').trim();
+        const sku = (r.sku || r.url || '').trim();
+        allDeals[i] = makeDeal(ci, si, product, r.price, r.was, cdi, notes, sku);
+      }
+    } else {
+      throw new Error('Unrecognized deals_data.json format');
     }
-    const sorted = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-    els.category.innerHTML =
-      `<option value="ALL">All Categories (${allDeals.length})</option>` +
-      sorted.map(([c, n]) => `<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('');
+
+    escCats = cats.map(esc);
+    escSubs = subs.map(esc);
+    escCodes = codes.map(esc);
+
+    // Pre-compute category & subcategory counts + global stats in one pass
+    const catCounts = new Int32Array(cats.length);
+    const subCounts = new Int32Array(subs.length);
+    const perCatSubMaps = Array.from({ length: cats.length }, () => new Map());
+
+    let maxPct = 0;
+    let maxSaved = 0;
+
+    for (let i = 0; i < allDeals.length; i++) {
+      const d = allDeals[i];
+      if (d.ci >= 0 && d.ci < cats.length) {
+        catCounts[d.ci]++;
+        if (d.si >= 0 && d.si < subs.length && subs[d.si]) {
+          subCounts[d.si]++;
+          const m = perCatSubMaps[d.ci];
+          m.set(d.si, (m.get(d.si) || 0) + 1);
+        }
+      }
+      if (d.pct > maxPct) maxPct = d.pct;
+      if (d.saved > maxSaved) maxSaved = d.saved;
+    }
+
+    catEntries = [];
+    for (let i = 0; i < cats.length; i++) {
+      if (catCounts[i] > 0) catEntries.push([i, catCounts[i]]);
+    }
+    catEntries.sort((a, b) => collator.compare(cats[a[0]], cats[b[0]]));
+
+    allSubEntries = [];
+    for (let i = 0; i < subs.length; i++) {
+      if (subCounts[i] > 0) allSubEntries.push([i, subCounts[i]]);
+    }
+    allSubEntries.sort((a, b) => collator.compare(subs[a[0]], subs[b[0]]));
+
+    catSubEntries = perCatSubMaps.map((m) =>
+      Array.from(m.entries()).sort((a, b) => collator.compare(subs[a[0]], subs[b[0]]))
+    );
+
+    // Populate static header stats once
+    els.statTotal.textContent = allDeals.length.toLocaleString();
+    els.statMaxPct.textContent = maxPct > 0 ? `-${Math.round(maxPct)}%` : '—';
+    els.statMaxSaved.textContent = maxSaved > 0 ? `$${Math.round(maxSaved).toLocaleString()}` : '—';
+  }
+
+  function populateCategories() {
+    const opts = [`<option value="-1">All Categories (${allDeals.length.toLocaleString()})</option>`];
+    for (let i = 0; i < catEntries.length; i++) {
+      const [ci, count] = catEntries[i];
+      opts.push(`<option value="${ci}">${escCats[ci]} (${count.toLocaleString()})</option>`);
+    }
+    els.category.innerHTML = opts.join('');
+  }
+
+  function populateSubcategories(catIdx) {
+    const prevVal = parseInt(els.subcategory.value, 10);
+    const entries = catIdx >= 0 ? (catSubEntries[catIdx] || []) : allSubEntries;
+
+    if (entries.length === 0) {
+      els.subcategory.innerHTML = '<option value="-1">All Subcategories</option>';
+      els.subcategory.value = '-1';
+      els.subcategory.hidden = allSubEntries.length === 0;
+      return;
+    }
+
+    els.subcategory.hidden = false;
+    let totalInScope = 0;
+    let keepPrev = false;
+    for (let i = 0; i < entries.length; i++) {
+      totalInScope += entries[i][1];
+      if (entries[i][0] === prevVal) keepPrev = true;
+    }
+
+    const opts = [`<option value="-1">All Subcategories (${totalInScope.toLocaleString()})</option>`];
+    for (let i = 0; i < entries.length; i++) {
+      const [si, count] = entries[i];
+      opts.push(`<option value="${si}">${escSubs[si]} (${count.toLocaleString()})</option>`);
+    }
+    els.subcategory.innerHTML = opts.join('');
+    els.subcategory.value = keepPrev ? String(prevVal) : '-1';
   }
 
   function updateHeaderIndicators() {
-    ths.forEach((th) => {
+    for (let i = 0; i < ths.length; i++) {
+      const th = ths[i];
       const col = th.dataset.sort;
       const ind = th.querySelector('.sort-ind');
       if (col === sortCol) {
@@ -96,117 +256,194 @@
         th.classList.remove('sort-active');
         ind.textContent = '';
       }
-    });
-
-    const key = `${sortCol}:${sortDir}`;
-    const matchingOpt = Array.from(els.sort.options).find((o) => o.value === key);
-    if (matchingOpt) els.sort.value = key;
-  }
-
-  function compareRows(a, b) {
-    const dir = sortDir === 'asc' ? 1 : -1;
-    let cmp = 0;
-
-    if (sortCol === 'product' || sortCol === 'category') {
-      cmp = a[sortCol].localeCompare(b[sortCol]);
-    } else if (sortCol === 'was') {
-      const av = a.was ?? -1;
-      const bv = b.was ?? -1;
-      cmp = av - bv;
-    } else {
-      cmp = a[sortCol] - b[sortCol];
     }
 
-    if (cmp !== 0) return cmp * dir;
-    return b.saved - a.saved || a.price - b.price;
+    const key = `${sortCol}:${sortDir}`;
+    for (let i = 0; i < els.sort.options.length; i++) {
+      if (els.sort.options[i].value === key) {
+        els.sort.value = key;
+        break;
+      }
+    }
   }
 
-  function render(resetLimit = false) {
-    if (resetLimit) showAll = false;
+  function sortCurrentRows() {
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const col = sortCol;
 
-    const q = els.search.value.trim().toLowerCase();
-    const terms = q ? q.split(/\s+/).filter(Boolean) : [];
-    const cat = els.category.value;
-    const maxRaw = els.maxPrice.value.trim();
-    const maxP = maxRaw !== '' ? parseFloat(maxRaw) : Infinity;
-    const onlyWas = els.onlyWas.checked;
-    const onlyCode = els.onlyCode.checked;
+    if (col === 'product') {
+      currentRows.sort((a, b) => {
+        const cmp = collator.compare(a.product, b.product);
+        return cmp !== 0 ? cmp * dir : b.saved - a.saved || a.price - b.price;
+      });
+    } else if (col === 'category') {
+      currentRows.sort((a, b) => {
+        let cmp = collator.compare(cats[a.ci] || '', cats[b.ci] || '');
+        if (cmp === 0) cmp = collator.compare(subs[a.si] || '', subs[b.si] || '');
+        return cmp !== 0 ? cmp * dir : b.saved - a.saved || a.price - b.price;
+      });
+    } else if (col === 'was') {
+      currentRows.sort((a, b) => {
+        const av = a.was > 0 ? a.was : -1;
+        const bv = b.was > 0 ? b.was : -1;
+        const cmp = av - bv;
+        return cmp !== 0 ? cmp * dir : b.saved - a.saved || a.price - b.price;
+      });
+    } else {
+      currentRows.sort((a, b) => {
+        const cmp = a[col] - b[col];
+        return cmp !== 0 ? cmp * dir : b.saved - a.saved || a.price - b.price;
+      });
+    }
+  }
 
-    currentRows = allDeals.filter((d) => {
-      if (cat !== 'ALL' && d.category !== cat) return false;
-      if (d.price > maxP) return false;
-      if (onlyWas && !d.was) return false;
-      if (onlyCode && !d.code) return false;
-      if (terms.length && !terms.every((t) => d.blob.includes(t))) return false;
-      return true;
-    });
+  function buildRowsHtml(start, end) {
+    const parts = new Array(end - start);
+    for (let i = start; i < end; i++) {
+      const d = currentRows[i];
+      const catEsc = escCats[d.ci] || '';
+      const subEsc = d.si >= 0 ? (escSubs[d.si] || '') : '';
+      const hasDistinctSub = subEsc && subEsc !== catEsc;
+      const catCellHtml = hasDistinctSub
+        ? `${catEsc}<span class="cat-sep">/</span><span class="cat-sub">${subEsc}</span>`
+        : catEsc;
+      const catTitle = hasDistinctSub ? `${catEsc} / ${subEsc}` : catEsc;
 
-    currentRows.sort(compareRows);
+      const discHtml =
+        d.pct > 0
+          ? `<span class="steam-disc">-${Math.round(d.pct)}%</span>`
+          : '<span class="muted-dash">—</span>';
+
+      const wasHtml = d.was > 0 ? `$${d.was.toFixed(2)}` : '<span class="muted-dash">—</span>';
+      const savedHtml =
+        d.saved > 0
+          ? `<span class="price-saved">$${d.saved.toFixed(2)}</span>`
+          : '<span class="muted-dash">—</span>';
+
+      const codeEsc = d.cdi >= 0 ? (escCodes[d.cdi] || '') : '';
+      const codeHtml = codeEsc
+        ? `<button type="button" class="code-chip" data-copy="${codeEsc}" title="Click to copy ${codeEsc}">${codeEsc}</button>`
+        : '';
+
+      const mobMetaParts = [];
+      if (d.was > 0) mobMetaParts.push(`<span class="price-was">$${d.was.toFixed(2)}</span>`);
+      if (codeHtml) mobMetaParts.push(codeHtml);
+      if (catTitle) mobMetaParts.push(`<span class="mob-cat">${catTitle}</span>`);
+      const mobSubHtml = mobMetaParts.length ? `<div class="mob-sub">${mobMetaParts.join('')}</div>` : '';
+      const mobDiscHtml = d.pct > 0 ? `<div class="mob-disc">${discHtml}</div>` : '';
+
+      const prodEsc = esc(d.product);
+      const notesEsc = d.notes ? esc(d.notes) : '';
+      const urlEsc = esc(buildUrl(d.sku));
+
+      parts[i - start] =
+        `<tr>` +
+        `<td class="col-val">${Math.round(d.score)}</td>` +
+        `<td class="col-cat" title="${catTitle}">${catCellHtml}</td>` +
+        `<td class="col-prod"><a class="prod-link" href="${urlEsc}" target="_blank" rel="noopener noreferrer">${prodEsc}</a>${mobSubHtml}</td>` +
+        `<td class="col-pct num">${discHtml}</td>` +
+        `<td class="col-price num price-sale"><div>$${d.price.toFixed(2)}</div>${mobDiscHtml}</td>` +
+        `<td class="col-was num price-was">${wasHtml}</td>` +
+        `<td class="col-saved num">${savedHtml}</td>` +
+        `<td class="col-notes" title="${notesEsc}">${codeHtml}${notesEsc}</td>` +
+        `</tr>`;
+    }
+    return parts.join('');
+  }
+
+  function updateFooter() {
+    const total = currentRows.length;
+    if (renderedCount < total) {
+      const remaining = total - renderedCount;
+      const nextStep = Math.min(BATCH_SIZE, remaining);
+      els.tableFooter.hidden = false;
+      els.tableFooterInfo.textContent = `Showing ${renderedCount.toLocaleString()} of ${total.toLocaleString()} deals`;
+      els.loadMoreBtn.textContent = `Load more (+${nextStep})`;
+    } else {
+      els.tableFooter.hidden = true;
+    }
+  }
+
+  function appendNextBatch() {
+    if (renderedCount >= currentRows.length) return;
+    const nextEnd = Math.min(renderedCount + BATCH_SIZE, currentRows.length);
+    els.tbody.insertAdjacentHTML('beforeend', buildRowsHtml(renderedCount, nextEnd));
+    renderedCount = nextEnd;
+    updateFooter();
+  }
+
+  function renderTableFromCurrent() {
     updateHeaderIndicators();
-
-    // Update stats
-    els.statTotal.textContent = allDeals.length;
-    els.statShowing.textContent = currentRows.length;
-    const maxPct = Math.max(0, ...allDeals.map((d) => d.pct));
-    const maxSaved = Math.max(0, ...allDeals.map((d) => d.saved));
-    els.statMaxPct.textContent = maxPct > 0 ? `-${Math.round(maxPct)}%` : '—';
-    els.statMaxSaved.textContent = maxSaved > 0 ? `$${Math.round(maxSaved)}` : '—';
+    els.statShowing.textContent = currentRows.length.toLocaleString();
 
     if (currentRows.length === 0) {
+      renderedCount = 0;
       els.tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No deals match your filters.</td></tr>';
       els.tableFooter.hidden = true;
       return;
     }
 
-    const limit = showAll ? currentRows.length : Math.min(INITIAL_ROWS, currentRows.length);
-    const slice = currentRows.slice(0, limit);
+    const initialEnd = Math.min(BATCH_SIZE, currentRows.length);
+    els.tbody.innerHTML = buildRowsHtml(0, initialEnd);
+    renderedCount = initialEnd;
+    updateFooter();
+  }
 
-    els.tbody.innerHTML = slice
-      .map((d) => {
-        const discHtml =
-          d.pct > 0
-            ? `<span class="steam-disc">-${Math.round(d.pct)}%</span>`
-            : '<span class="muted-dash">—</span>';
+  function filterAndRender() {
+    const q = els.search.value.trim().toLowerCase();
+    const terms = q ? q.split(/\s+/).filter(Boolean) : null;
+    const termCount = terms ? terms.length : 0;
+    const catIdx = parseInt(els.category.value, 10);
+    const subIdx = parseInt(els.subcategory.value, 10);
+    const minPct = parseFloat(els.minDiscount.value) || 0;
+    const maxRaw = els.maxPrice.value.trim();
+    const maxP = maxRaw !== '' ? parseFloat(maxRaw) : Infinity;
+    const onlyWas = els.onlyWas.checked;
+    const onlyCode = els.onlyCode.checked;
 
-        const wasHtml = d.was ? `$${d.was.toFixed(2)}` : '<span class="muted-dash">—</span>';
-        const savedHtml =
-          d.saved > 0
-            ? `<span class="price-saved">$${d.saved.toFixed(2)}</span>`
-            : '<span class="muted-dash">—</span>';
-
-        const codeHtml = d.code
-          ? `<button type="button" class="code-chip" data-copy="${esc(d.code)}" title="Click to copy ${esc(d.code)}">${esc(d.code)}</button>`
-          : '';
-
-        const mobMetaParts = [];
-        if (d.was) mobMetaParts.push(`<span class="price-was">$${d.was.toFixed(2)}</span>`);
-        if (d.code) mobMetaParts.push(codeHtml);
-        if (d.category) mobMetaParts.push(`<span class="mob-cat">${esc(d.category)}</span>`);
-        const mobSubHtml = mobMetaParts.length ? `<div class="mob-sub">${mobMetaParts.join('')}</div>` : '';
-        const mobDiscHtml = d.pct > 0 ? `<div class="mob-disc">${discHtml}</div>` : '';
-
-        return `
-          <tr>
-            <td class="col-val">${d.score.toFixed(0)}</td>
-            <td class="col-cat" title="${esc(d.category)}">${esc(d.category)}</td>
-            <td class="col-prod"><a class="prod-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.product)}</a>${mobSubHtml}</td>
-            <td class="col-pct num">${discHtml}</td>
-            <td class="col-price num price-sale"><div>$${d.price.toFixed(2)}</div>${mobDiscHtml}</td>
-            <td class="col-was num price-was">${wasHtml}</td>
-            <td class="col-saved num">${savedHtml}</td>
-            <td class="col-notes" title="${esc(d.notes)}">${codeHtml}${esc(d.notes)}</td>
-          </tr>
-        `;
-      })
-      .join('');
-
-    if (limit < currentRows.length) {
-      els.tableFooter.hidden = false;
-      els.tableFooterInfo.textContent = `Showing ${limit} of ${currentRows.length} deals`;
-      els.showAllBtn.textContent = `Show All (${currentRows.length})`;
-    } else {
-      els.tableFooter.hidden = true;
+    const out = [];
+    for (let i = 0; i < allDeals.length; i++) {
+      const d = allDeals[i];
+      if (catIdx >= 0 && d.ci !== catIdx) continue;
+      if (subIdx >= 0 && d.si !== subIdx) continue;
+      if (minPct > 0 && d.pct < minPct) continue;
+      if (d.price > maxP) continue;
+      if (onlyWas && d.was <= 0) continue;
+      if (onlyCode && !(d.cdi >= 0 && codes[d.cdi])) continue;
+      if (termCount > 0) {
+        let match = true;
+        for (let t = 0; t < termCount; t++) {
+          if (d.q.indexOf(terms[t]) === -1) {
+            match = false;
+            break;
+          }
+        }
+        if (!match) continue;
+      }
+      out.push(d);
     }
+
+    currentRows = out;
+    sortCurrentRows();
+    renderTableFromCurrent();
+  }
+
+  function scheduleFilter() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(filterAndRender, SEARCH_DEBOUNCE_MS);
+  }
+
+  function setupObserver() {
+    if (!('IntersectionObserver' in window) || !els.sentinel) return;
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0] && entries[0].isIntersecting && renderedCount < currentRows.length) {
+          appendNextBatch();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(els.sentinel);
   }
 
   async function copyCode(code) {
@@ -230,23 +467,40 @@
   }
 
   function exportCsv() {
-    const headers = ['Value Score', 'Category', 'Product', 'Sale (NZD)', 'Was (NZD)', '$ Saved', '% Off', 'Promo Code', 'Notes', 'URL'];
-    const lines = [headers.join(',')];
-    currentRows.forEach((d) => {
+    const headers = [
+      'Value Score',
+      'Category',
+      'Subcategory',
+      'Product',
+      'Sale (NZD)',
+      'Was (NZD)',
+      '$ Saved',
+      '% Off',
+      'Promo Code',
+      'Notes',
+      'URL',
+    ];
+    const lines = new Array(currentRows.length + 1);
+    lines[0] = headers.join(',');
+
+    for (let i = 0; i < currentRows.length; i++) {
+      const d = currentRows[i];
       const vals = [
         d.score,
-        d.category,
+        cats[d.ci] || '',
+        d.si >= 0 ? (subs[d.si] || '') : '',
         d.product,
         d.price.toFixed(2),
-        d.was ? d.was.toFixed(2) : '',
+        d.was > 0 ? d.was.toFixed(2) : '',
         d.saved.toFixed(2),
         d.pct > 0 ? `${d.pct.toFixed(1)}%` : '',
-        d.code,
+        d.cdi >= 0 ? (codes[d.cdi] || '') : '',
         d.notes,
-        d.url,
+        buildUrl(d.sku),
       ];
-      lines.push(vals.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
-    });
+      lines[i + 1] = vals.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    }
+
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -256,17 +510,49 @@
   }
 
   function bindEvents() {
-    els.search.addEventListener('input', () => render(true));
-    els.category.addEventListener('change', () => render(true));
-    els.maxPrice.addEventListener('input', () => render(true));
-    els.onlyWas.addEventListener('change', () => render(true));
-    els.onlyCode.addEventListener('change', () => render(true));
+    els.search.addEventListener('input', () => {
+      if (els.search.value === '') {
+        clearTimeout(searchTimer);
+        filterAndRender();
+      } else {
+        scheduleFilter();
+      }
+    });
+
+    els.search.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        clearTimeout(searchTimer);
+        filterAndRender();
+      }
+    });
+
+    els.category.addEventListener('change', () => {
+      const catIdx = parseInt(els.category.value, 10);
+      populateSubcategories(catIdx);
+      filterAndRender();
+    });
+
+    els.subcategory.addEventListener('change', filterAndRender);
+    els.minDiscount.addEventListener('change', filterAndRender);
+
+    els.maxPrice.addEventListener('input', () => {
+      if (els.maxPrice.value === '') {
+        clearTimeout(searchTimer);
+        filterAndRender();
+      } else {
+        scheduleFilter();
+      }
+    });
+
+    els.onlyWas.addEventListener('change', filterAndRender);
+    els.onlyCode.addEventListener('change', filterAndRender);
 
     els.sort.addEventListener('change', () => {
       const [col, dir] = els.sort.value.split(':');
       sortCol = col;
       sortDir = dir;
-      render(false);
+      sortCurrentRows();
+      renderTableFromCurrent();
     });
 
     // Clickable SteamDB-style column headers
@@ -279,15 +565,12 @@
           sortCol = col;
           sortDir = col === 'price' || col === 'product' || col === 'category' ? 'asc' : 'desc';
         }
-        render(false);
+        sortCurrentRows();
+        renderTableFromCurrent();
       });
     });
 
-    els.showAllBtn.addEventListener('click', () => {
-      showAll = true;
-      render(false);
-    });
-
+    els.loadMoreBtn.addEventListener('click', appendNextBatch);
     els.exportCsv.addEventListener('click', exportCsv);
 
     els.tbody.addEventListener('click', (e) => {
@@ -303,7 +586,8 @@
       } else if (e.key === 'Escape' && document.activeElement === els.search) {
         if (els.search.value) {
           els.search.value = '';
-          render(true);
+          clearTimeout(searchTimer);
+          filterAndRender();
         }
         els.search.blur();
       }
@@ -326,14 +610,16 @@
 
   async function init() {
     bindEvents();
+    setupObserver();
     loadMeta();
     try {
       const res = await fetch(`./deals_data.json?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const raw = await res.json();
-      allDeals = raw.map(enrich);
+      ingestData(raw);
       populateCategories();
-      render(true);
+      populateSubcategories(-1);
+      filterAndRender();
     } catch (err) {
       els.tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">Failed to load deals_data.json (${esc(err.message)})</td></tr>`;
     }

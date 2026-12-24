@@ -305,6 +305,7 @@ body::after {
 
 .deals-table tbody tr {
   border-bottom: 1px solid var(--line);
+  contain: layout style;
 }
 
 .deals-table tbody tr:hover {
@@ -333,9 +334,18 @@ body::after {
 .col-cat {
   color: var(--fg-muted);
   white-space: nowrap;
-  max-width: 185px;
+  max-width: 230px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.cat-sep {
+  color: var(--fg-dim);
+  margin: 0 3px;
+}
+
+.cat-sub {
+  color: var(--fg-dim);
 }
 
 .col-prod {
@@ -415,6 +425,11 @@ body::after {
   text-align: center;
   padding: 32px 10px !important;
   color: var(--fg-muted);
+}
+
+.scroll-sentinel {
+  height: 1px;
+  width: 100%;
 }
 
 .table-footer {

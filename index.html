@@ -9,7 +9,8 @@
   <link rel="icon" type="image/png" href="nz.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -48,7 +49,11 @@
       />
 
       <select id="category-filter" class="input input-select" aria-label="Category">
-        <option value="ALL">All Categories</option>
+        <option value="-1">All Categories</option>
+      </select>
+
+      <select id="subcategory-filter" class="input input-select" aria-label="Subcategory">
+        <option value="-1">All Subcategories</option>
       </select>
 
       <select id="sort-select" class="input input-select" aria-label="Sort">
@@ -57,6 +62,13 @@
         <option value="saved:desc">Sort: Biggest $ Saved</option>
         <option value="price:asc">Sort: Price Low → High</option>
         <option value="price:desc">Sort: Price High → Low</option>
+      </select>
+
+      <select id="min-discount" class="input input-select" aria-label="Minimum discount">
+        <option value="0">Any % Off</option>
+        <option value="20">20%+ off</option>
+        <option value="35">35%+ off</option>
+        <option value="50">50%+ off</option>
       </select>
 
       <label class="field-inline">
@@ -94,9 +106,10 @@
           <tr><td colspan="8" class="empty-cell">Loading deals…</td></tr>
         </tbody>
       </table>
+      <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
       <div class="table-footer" id="table-footer" hidden>
         <span id="table-footer-info"></span>
-        <button type="button" id="show-all-btn" class="btn">Show All</button>
+        <button type="button" id="load-more-btn" class="btn">Load more</button>
       </div>
     </main>
 
