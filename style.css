@@ -859,20 +859,3 @@ body::after {
 .footer-link:hover {
   color: var(--fg);
 }
-
-.shielded-link {
-  display: inline-flex;
-  align-items: center;
-  opacity: 0.85;
-  padding: 0;
-}
-
-.shielded-link:hover {
-  opacity: 1;
-}
-
-.shielded-link img {
-  display: block;
-  width: 22px;
-  height: 22px;
-}
