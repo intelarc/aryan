@@ -310,10 +310,25 @@
     });
   }
 
+  async function loadMeta() {
+    try {
+      const res = await fetch(`./deals_meta.json?t=${Date.now()}`);
+      if (!res.ok) return;
+      const meta = await res.json();
+      const line = document.getElementById('scraped-line');
+      const label = document.getElementById('last-scraped');
+      if (meta && meta.last_scraped && line && label) {
+        label.textContent = meta.last_scraped;
+        line.hidden = false;
+      }
+    } catch {}
+  }
+
   async function init() {
     bindEvents();
+    loadMeta();
     try {
-      const res = await fetch('./deals_data.json');
+      const res = await fetch(`./deals_data.json?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const raw = await res.json();
       allDeals = raw.map(enrich);

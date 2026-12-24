@@ -143,6 +143,29 @@ body::after {
   white-space: nowrap;
 }
 
+.scraped-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(244, 245, 248, 0.72);
+  margin-top: 2px;
+}
+
+.scraped-line strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.scraped-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  flex-shrink: 0;
+}
+
 .meta-line .dot {
   margin: 0 4px;
   color: var(--fg-dim);
