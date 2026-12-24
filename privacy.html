@@ -4,56 +4,201 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#08090f" />
-  <title>Privacy &amp; Disclaimer / aryanpcs.com</title>
-  <meta name="description" content="Privacy policy, terms, and disclaimer for aryanpcs.com PBTech deals index." />
+  <title>Privacy &amp; Disclaimer | aryanpcs.com</title>
+  <meta name="description" content="Privacy policy and disclaimer for aryanpcs.com PBTech deals index." />
   <link rel="icon" type="image/png" href="nz.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=8" />
   <style>
-    .legal { max-width: 720px; padding: 18px 0 12px; }
-    .legal h1 { margin: 0 0 6px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-    .legal .updated { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-muted); margin-bottom: 18px; }
-    .legal h2 { margin: 18px 0 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-muted); }
-    .legal p { margin: 0 0 10px; font-size: 13px; line-height: 1.55; color: rgba(244, 245, 248, 0.8); }
-    .legal a { color: var(--fg); text-underline-offset: 2px; }
+    .legal-wrap {
+      max-width: 680px;
+      padding: 28px 20px 36px;
+    }
+
+    .legal-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 3px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .back-btn:hover {
+      color: var(--fg);
+      border-color: rgba(255, 255, 255, 0.3);
+      background: var(--row-hover);
+    }
+
+    .legal {
+      flex: 1;
+      padding: 32px 0 40px;
+    }
+
+    .legal h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--fg);
+    }
+
+    .legal .updated {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg-dim);
+      margin: 0 0 32px;
+    }
+
+    .legal-section + .legal-section {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .legal h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg-muted);
+    }
+
+    .legal p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: rgba(244, 245, 248, 0.8);
+    }
+
+    .legal p:last-child {
+      margin-bottom: 0;
+    }
+
+    .legal strong {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .legal a {
+      color: var(--fg);
+      text-decoration: underline;
+      text-decoration-color: rgba(244, 245, 248, 0.28);
+      text-underline-offset: 3px;
+    }
+
+    .legal a:hover {
+      text-decoration-color: var(--fg);
+    }
+
+    .legal-footer {
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .legal-footer .footer-bar {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .legal-footer .shielded-link {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 0;
+    }
+
+    .legal-footer .shielded-link:hover {
+      opacity: 1 !important;
+    }
+
+    @media (max-width: 720px) {
+      .legal-wrap {
+        padding: 16px 16px 36px;
+      }
+
+      .legal {
+        padding: 24px 0 32px;
+      }
+
+      .legal h1 {
+        font-size: 21px;
+      }
+
+      .legal .updated {
+        margin-bottom: 24px;
+      }
+
+      .legal-section + .legal-section {
+        margin-top: 22px;
+        padding-top: 20px;
+      }
+
+      .back-btn {
+        height: 34px;
+        font-size: 12.5px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="header">
-      <div class="header-left">
-        <a href="./" class="brand">
-          <span class="brand-title">pbtech deals</span>
-        </a>
-      </div>
-      <a href="./" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;">&larr; Back to deals</a>
+  <div class="wrap legal-wrap">
+    <header class="legal-header">
+      <a href="./" class="back-btn">&larr; Back to deals</a>
     </header>
 
     <main class="legal">
       <h1>Privacy Policy &amp; Disclaimer</h1>
       <div class="updated">Last updated: 24 Dec 2026</div>
 
-      <h2>Privacy</h2>
-      <p><strong>aryanpcs.com</strong> does not collect, store, or sell any personal data. There are no tracking cookies, no analytics scripts, no ads, and no user accounts on this site.</p>
-      <p>The site is hosted statically on GitHub Pages. Standard server-level request logs (such as IP address and user agent) may be processed by GitHub Pages and Google Fonts when loading static assets.</p>
+      <section class="legal-section">
+        <h2>Privacy</h2>
+        <p><strong>aryanpcs.com</strong> does not collect, store, or sell personal data. There are no tracking cookies, no analytics, no ads, and no user accounts.</p>
+        <p>This site is hosted statically on GitHub Pages. Standard server logs (such as IP address and user agent) may be processed by GitHub Pages, Google Fonts, and the optional Women's Refuge Shielded Site footer widget when loading static assets.</p>
+      </section>
 
-      <h2>External Links</h2>
-      <p>Clicking product links takes you directly to PB Tech (pbtech.co.nz). Clicking the Support Me button or social links takes you to Revolut or the respective social platform. Those external sites operate under their own privacy policies and terms.</p>
+      <section class="legal-section">
+        <h2>External Links</h2>
+        <p>Product links go directly to PBTech (<a href="https://www.pbtech.co.nz/" target="_blank" rel="noopener noreferrer">pbtech.co.nz</a>). Support and social links go to Revolut (<a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer">revolut.me/aryann06</a>) and the respective social platforms. External sites operate under their own privacy policies and terms.</p>
+      </section>
 
-      <h2>Disclaimer &amp; Pricing Accuracy</h2>
-      <p><strong>aryanpcs.com is an independent community project and is not affiliated with, endorsed by, or sponsored by PB Tech.</strong> All product names, trademarks, and prices belong to their respective owners.</p>
-      <p>Prices (NZD inc. GST), discounts, promo codes, and stock availability are indexed periodically from public PB Tech listings and are provided "as is" with no warranty. Prices and stock can change or sell out at any time — always verify the final price and promo code directly on PB Tech before buying.</p>
+      <section class="legal-section">
+        <h2>Disclaimer &amp; Pricing Accuracy</h2>
+        <p><strong>aryanpcs.com is an independent community project and is not affiliated with, endorsed by, or sponsored by PBTech.</strong> All product names, trademarks, and prices belong to their respective owners.</p>
+        <p>Prices (NZD inc. GST), discounts, promo codes, and stock availability are indexed periodically from public PBTech listings and provided as-is with no warranty. Prices and stock can change or sell out at any time; always verify the final price and promo code on PBTech before buying.</p>
+      </section>
 
-      <h2>Contact</h2>
-      <p>Built by <strong>Aryan N</strong> (New Zealand). For feedback, corrections, or removal requests, reach out via any of the social links below.</p>
+      <section class="legal-section">
+        <h2>Contact</h2>
+        <p>Built by <strong>Aryan N</strong> (New Zealand). For feedback, corrections, or removal requests, reach out via any of the social links below.</p>
+      </section>
     </main>
 
-    <footer class="footer">
+    <footer class="footer legal-footer">
       <div class="footer-bar">
-        <a href="./" class="footer-link">Deals</a>
         <nav class="socials" aria-label="Social links">
           <a href="https://www.instagram.com/aryann06._/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -82,10 +227,10 @@
               <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658a3.387 3.387 0 0 1 1.912-.59c.064 0 .127.003.19.008l2.861-4.142V8.91a4.528 4.528 0 0 1 4.524-4.524 4.528 4.528 0 0 1 4.524 4.524 4.528 4.528 0 0 1-4.524 4.524h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396a3.406 3.406 0 0 1-3.362-2.898L.453 15.106A11.98 11.98 0 0 0 11.979 24c6.627 0 12-5.373 12-12s-5.372-12-12-12zM7.54 18.21l-1.473-.61a2.54 2.54 0 0 0 4.696.369 2.541 2.541 0 0 0-1.363-3.326 2.52 2.52 0 0 0-1.894-.007l1.523.63a1.869 1.869 0 0 1-1.489 3.444zm8.4-6.278a3.016 3.016 0 0 0 3.013-3.022 3.016 3.016 0 0 0-3.013-3.013 3.016 3.016 0 0 0-3.014 3.013 3.016 3.016 0 0 0 3.014 3.022zm-2.26-3.022a2.266 2.266 0 1 1 4.531 0 2.266 2.266 0 0 1-4.531 0z"/>
             </svg>
           </a>
-          <a href="#" id="shielded-logo" class="shielded-link" aria-label="Women's Refuge Shielded Site" title="Shielded Site">
-            <img alt="shielded" src="https://shielded.co.nz/img/custom-logo.png" height="22" width="22" />
-          </a>
         </nav>
+        <a href="#" id="shielded-logo" class="shielded-link" aria-label="Women's Refuge Shielded Site" title="Shielded Site">
+          <img alt="shielded" src="https://shielded.co.nz/img/custom-logo.png" height="22" width="22" />
+        </a>
       </div>
       <script src="https://staticcdn.co.nz/embed/embed.js"></script>
       <script>
