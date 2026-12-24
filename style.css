@@ -570,27 +570,56 @@ body::after {
 
 @media (max-width: 720px) {
   .wrap {
-    padding: 12px 12px 56px;
+    padding: 12px 14px 48px;
   }
 
   .header {
-    gap: 8px;
-    align-items: flex-start;
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+
+  .header > .btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .header-left {
+    gap: 3px;
+  }
+
+  .scraped-line {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .meta-line {
-    font-size: 11px;
-    line-height: 1.55;
+    font-size: 10.5px;
+    line-height: 1.5;
+    gap: 0;
+  }
+
+  .meta-line .dot {
+    margin: 0 5px;
   }
 
   .toolbar {
-    gap: 8px;
+    gap: 7px;
     padding: 10px 0;
   }
 
   .input {
     height: 34px;
-    font-size: 13px;
+    font-size: 12.5px;
+    padding: 0 8px;
   }
 
   .input-search {
@@ -601,14 +630,23 @@ body::after {
   .input-select {
     flex: 1 1 calc(50% - 4px);
     min-width: 0;
+    font-size: 12px;
+    padding: 0 6px;
   }
 
   .input-num {
-    width: 70px;
+    width: 64px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .field-inline,
+  .check-inline {
+    font-size: 11.5px;
   }
 
   .btn {
-    height: 32px;
+    height: 30px;
     font-size: 12px;
   }
 
@@ -634,26 +672,28 @@ body::after {
   .col-prod {
     min-width: 0;
     width: auto;
+    padding-right: 10px !important;
   }
 
   .col-price {
-    width: 86px;
+    width: 78px;
     vertical-align: top;
   }
 
   .deals-table thead th {
-    padding: 7px 4px;
+    padding: 7px 2px;
     font-size: 10.5px;
   }
 
   .deals-table td {
-    padding: 9px 4px;
+    padding: 10px 2px;
     vertical-align: top;
   }
 
   .prod-link {
     display: block;
     line-height: 1.35;
+    font-size: 13px;
     font-weight: 500;
     word-break: break-word;
   }
@@ -662,23 +702,32 @@ body::after {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 4px;
+    gap: 4px 6px;
+    margin-top: 5px;
     font-size: 11px;
     color: var(--fg-muted);
   }
 
+  .mob-sub .code-chip {
+    margin-right: 0;
+    font-size: 10px;
+    padding: 1px 4px;
+    line-height: 1.25;
+  }
+
   .mob-cat {
+    flex-basis: 100%;
     color: var(--fg-dim);
-    max-width: 180px;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 11px;
   }
 
   .mob-disc {
     display: block;
-    margin-top: 3px;
+    margin-top: 4px;
   }
 
   .steam-disc {

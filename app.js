@@ -235,7 +235,7 @@
       if (entries[i][0] === prevVal) keepPrev = true;
     }
 
-    const opts = [`<option value="-1">All Subcategories (${totalInScope.toLocaleString()})</option>`];
+    const opts = [`<option value="-1">All Subcategories</option>`];
     for (let i = 0; i < entries.length; i++) {
       const [si, count] = entries[i];
       opts.push(`<option value="${si}">${escSubs[si]} (${count.toLocaleString()})</option>`);
