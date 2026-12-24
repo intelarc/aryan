@@ -92,7 +92,7 @@ body::after {
 /* Header + Inline Metadata Line (zero boxes) */
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 12px;
@@ -186,6 +186,22 @@ body::after {
 .btn:hover {
   color: var(--fg);
   border-color: rgba(255, 255, 255, 0.3);
+  background: var(--row-hover);
+}
+
+#export-csv {
+  height: 26px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  border-color: var(--line);
+  background: var(--input-bg);
+  color: var(--fg-muted);
+}
+
+#export-csv:hover {
+  color: var(--fg);
+  border-color: var(--line-strong);
   background: var(--row-hover);
 }
 
