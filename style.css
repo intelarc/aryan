@@ -589,20 +589,15 @@ body::after {
   }
 
   .header {
-    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
     padding-bottom: 10px;
   }
 
-  .header > .btn {
-    position: absolute;
-    top: 0;
-    right: 0;
-    height: 26px;
-    padding: 0 9px;
-    font-size: 11px;
+  .header > .btn,
+  .hide-mob {
+    display: none;
   }
 
   .header-left {
