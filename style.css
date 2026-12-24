@@ -731,3 +731,13 @@ body::after {
     padding: 4px 0;
   }
 }
+
+.footer-link {
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-link:hover {
+  color: var(--fg);
+}
