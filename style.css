@@ -745,3 +745,15 @@ body::after {
 .footer-link:hover {
   color: var(--fg);
 }
+
+.shielded-link {
+  opacity: 0.92 !important;
+  padding: 0 !important;
+  margin-left: 4px;
+}
+
+.shielded-link img {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
