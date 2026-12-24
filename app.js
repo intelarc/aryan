@@ -38,6 +38,8 @@
     maxPrice: document.getElementById('max-price'),
     onlyWas: document.getElementById('only-was'),
     onlyCode: document.getElementById('only-code'),
+    filtersToggle: document.getElementById('filters-toggle'),
+    toolbarMore: document.getElementById('toolbar-more'),
     tbody: document.getElementById('deals-tbody'),
     sentinel: document.getElementById('scroll-sentinel'),
     tableFooter: document.getElementById('table-footer'),
@@ -327,8 +329,10 @@
 
       const mobMetaParts = [];
       if (d.was > 0) mobMetaParts.push(`<span class="price-was">$${d.was.toFixed(2)}</span>`);
+      if (d.saved >= 1) mobMetaParts.push(`<span class="mob-saved">Save $${Math.round(d.saved).toLocaleString()}</span>`);
       if (codeHtml) mobMetaParts.push(codeHtml);
-      if (catTitle) mobMetaParts.push(`<span class="mob-cat">${catTitle}</span>`);
+      const mobCatLabel = subEsc || catEsc;
+      if (mobCatLabel) mobMetaParts.push(`<span class="mob-cat">${mobCatLabel}</span>`);
       const mobSubHtml = mobMetaParts.length ? `<div class="mob-sub">${mobMetaParts.join('')}</div>` : '';
       const mobDiscHtml = d.pct > 0 ? `<div class="mob-disc">${discHtml}</div>` : '';
 
@@ -400,6 +404,16 @@
     const maxP = maxRaw !== '' ? parseFloat(maxRaw) : Infinity;
     const onlyWas = els.onlyWas.checked;
     const onlyCode = els.onlyCode.checked;
+
+    if (els.filtersToggle) {
+      let extraCount = 0;
+      if (minPct > 0) extraCount++;
+      if (maxRaw !== '') extraCount++;
+      if (onlyWas) extraCount++;
+      if (onlyCode) extraCount++;
+      els.filtersToggle.textContent = extraCount > 0 ? `Filters (${extraCount})` : 'Filters';
+      els.filtersToggle.classList.toggle('has-active', extraCount > 0);
+    }
 
     const out = [];
     for (let i = 0; i < allDeals.length; i++) {
@@ -546,6 +560,13 @@
 
     els.onlyWas.addEventListener('change', filterAndRender);
     els.onlyCode.addEventListener('change', filterAndRender);
+
+    if (els.filtersToggle && els.toolbarMore) {
+      els.filtersToggle.addEventListener('click', () => {
+        const open = els.toolbarMore.classList.toggle('open');
+        els.filtersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
 
     els.sort.addEventListener('change', () => {
       const [col, dir] = els.sort.value.split(':');

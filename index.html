@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <div class="wrap">
@@ -63,27 +63,31 @@
         <option value="price:desc">Sort: Price High → Low</option>
       </select>
 
-      <select id="min-discount" class="input input-select" aria-label="Minimum discount">
-        <option value="0">Any % Off</option>
-        <option value="20">20%+ off</option>
-        <option value="35">35%+ off</option>
-        <option value="50">50%+ off</option>
-      </select>
+      <button type="button" id="filters-toggle" class="btn mob-filters-btn" aria-expanded="false" aria-controls="toolbar-more">Filters</button>
 
-      <label class="field-inline">
-        <span>Max $</span>
-        <input id="max-price" class="input input-num" type="number" min="0" step="10" placeholder="Any" />
-      </label>
+      <div id="toolbar-more" class="toolbar-more">
+        <select id="min-discount" class="input input-select" aria-label="Minimum discount">
+          <option value="0">Any % Off</option>
+          <option value="20">20%+ off</option>
+          <option value="35">35%+ off</option>
+          <option value="50">50%+ off</option>
+        </select>
 
-      <label class="check-inline">
-        <input id="only-was" type="checkbox" />
-        <span>Has "Was"</span>
-      </label>
+        <label class="field-inline">
+          <span>Max $</span>
+          <input id="max-price" class="input input-num" type="number" min="0" step="10" placeholder="Any" />
+        </label>
 
-      <label class="check-inline">
-        <input id="only-code" type="checkbox" />
-        <span>Promo code</span>
-      </label>
+        <label class="check-inline">
+          <input id="only-was" type="checkbox" />
+          <span>Has "Was"</span>
+        </label>
+
+        <label class="check-inline">
+          <input id="only-code" type="checkbox" />
+          <span>Promo code</span>
+        </label>
+      </div>
     </section>
 
     <!-- Full-Width Unboxed Price Table -->
@@ -170,6 +174,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>
