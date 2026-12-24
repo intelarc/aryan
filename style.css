@@ -830,6 +830,12 @@ body::after {
   }
 }
 
+.footer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .footer-link {
   font-size: 12px;
   color: var(--fg-dim);
@@ -841,9 +847,14 @@ body::after {
 }
 
 .shielded-link {
-  opacity: 0.85 !important;
-  padding: 0 !important;
-  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.85;
+  padding: 0;
+}
+
+.shielded-link:hover {
+  opacity: 1;
 }
 
 .shielded-link img {
