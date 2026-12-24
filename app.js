@@ -610,7 +610,6 @@
 
   async function init() {
     bindEvents();
-    setupObserver();
     loadMeta();
     try {
       const res = await fetch(`./deals_data.json?t=${Date.now()}`);
