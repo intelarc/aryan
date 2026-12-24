@@ -834,6 +834,20 @@ body::after {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+}
+
+.footer-sep {
+  color: var(--fg-dim);
+  opacity: 0.5;
+  font-size: 11px;
+}
+
+.footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
 }
 
 .footer-link {
