@@ -66,16 +66,24 @@
       padding: 36px 0 48px;
     }
 
+    .about-spread {
+      width: min(1040px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+      gap: clamp(36px, 6vw, 84px);
+      align-items: center;
+    }
+
     .about-inner {
-      width: min(640px, 100%);
+      min-width: 0;
     }
 
     .about-inner h1 {
       margin: 0 0 14px;
-      font-size: clamp(24px, 2.2vw, 30px);
+      font-size: clamp(26px, 2.4vw, 32px);
       font-weight: 600;
       letter-spacing: -0.025em;
-      line-height: 1.2;
+      line-height: 1.18;
       color: var(--fg);
     }
 
@@ -99,6 +107,23 @@
       gap: 14px;
     }
 
+    .about-photo {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .about-photo img {
+      display: block;
+      width: min(360px, 100%);
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      filter: brightness(0.94) contrast(1.02);
+    }
+
     .page-footer {
       margin-top: auto;
       padding-top: 18px;
@@ -109,14 +134,29 @@
       gap: 16px;
     }
 
-    @media (max-width: 640px) {
-      .page-wrap {
-        padding: 16px 16px 32px;
-      }
-
+    @media (max-width: 820px) {
       .about-stage {
         align-items: flex-start;
         padding: 28px 0 36px;
+      }
+
+      .about-spread {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .about-photo {
+        justify-content: center;
+      }
+
+      .about-photo img {
+        width: min(300px, 100%);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap {
+        padding: 16px 16px 32px;
       }
 
       .back-btn {
@@ -134,12 +174,18 @@
     </header>
 
     <main class="about-stage">
-      <div class="about-inner">
-        <h1>About Me</h1>
-        <p>My name is <strong>Aryan N</strong>. I'm a 20-year-old student in New Zealand pursuing a job in networking / IT.</p>
-        <p>I built <strong>aryanpcs.com</strong> as a fast, lightweight way to search and sort active PBTech deals by discount percentage, dollar savings, and value score without slow pages or clutter.</p>
-        <div class="about-actions">
-          <a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer" class="btn revolut-btn">Support Me</a>
+      <div class="about-spread">
+        <div class="about-inner">
+          <h1>About Me</h1>
+          <p>My name is <strong>Aryan N</strong>. I'm a 20-year-old student in New Zealand pursuing a job in networking / IT.</p>
+          <p>I built <strong>aryanpcs.com</strong> as a fast, lightweight way to search and sort active PBTech deals by discount percentage, dollar savings, and value score without slow pages or clutter.</p>
+          <div class="about-actions">
+            <a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer" class="btn revolut-btn">Support Me</a>
+          </div>
+        </div>
+
+        <div class="about-photo">
+          <img src="kohaze.png" alt="Kohaze" width="360" height="360" />
         </div>
       </div>
     </main>
