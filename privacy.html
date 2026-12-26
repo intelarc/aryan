@@ -51,37 +51,29 @@
       flex: 1;
       padding: 28px 0 36px;
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+      align-items: stretch;
       gap: 48px;
     }
 
     .legal-content {
-      flex: 1;
+      flex: 0 1 760px;
       min-width: 0;
     }
 
     .legal-photo {
-      flex: 0 0 auto;
+      flex: 1;
       margin: 0;
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+      align-items: center;
+      justify-content: center;
     }
 
     .legal-photo img {
       display: block;
-      width: 340px;
-      max-width: 100%;
+      width: min(380px, 100%);
       height: auto;
       border-radius: 6px;
       border: 1px solid var(--line);
-    }
-
-    .legal-photo figcaption {
-      font-size: 12px;
-      color: var(--fg-dim);
     }
 
     .legal h1 {
@@ -158,12 +150,17 @@
         gap: 28px;
       }
 
+      .legal-content {
+        flex: 0 0 auto;
+      }
+
       .legal-photo {
-        align-items: flex-start;
+        flex: 0 0 auto;
+        justify-content: center;
       }
 
       .legal-photo img {
-        width: 260px;
+        width: min(300px, 100%);
       }
     }
 
@@ -229,10 +226,9 @@
         </section>
       </div>
 
-      <figure class="legal-photo">
-        <img src="kohaze.png" alt="Kohaze" width="340" height="340" />
-        <figcaption>Kohaze</figcaption>
-      </figure>
+      <div class="legal-photo">
+        <img src="kohaze.png" alt="Kohaze" width="380" height="380" />
+      </div>
     </main>
 
     <footer class="footer legal-footer">
