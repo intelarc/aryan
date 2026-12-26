@@ -14,14 +14,15 @@
   <link rel="stylesheet" href="style.css?v=13" />
   <style>
     .legal-wrap {
-      padding: 18px 20px 28px;
+      padding: 18px clamp(20px, 4vw, 48px) 28px;
     }
 
     .legal-header {
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      padding-bottom: 18px;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--line);
     }
 
@@ -47,88 +48,109 @@
       background: var(--row-hover);
     }
 
-    .legal {
-      flex: 1;
-      padding: 28px 0 36px;
-      display: flex;
-      align-items: stretch;
-      gap: 48px;
+    .header-link {
+      font-size: 12.5px;
+      color: var(--fg-muted);
+      text-decoration: none;
     }
 
-    .legal-content {
-      flex: 0 1 760px;
-      min-width: 0;
+    .header-link:hover {
+      color: var(--fg);
     }
 
-    .legal-photo {
+    .legal-stage {
       flex: 1;
-      margin: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 36px 0 44px;
     }
 
-    .legal-photo img {
-      display: block;
-      width: min(380px, 100%);
-      height: auto;
-      border-radius: 6px;
-      border: 1px solid var(--line);
+    .legal-spread {
+      width: min(1240px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.8fr);
+      gap: clamp(36px, 5vw, 80px);
+      align-items: center;
     }
 
-    .legal h1 {
+    .legal-content {
+      min-width: 0;
+    }
+
+    .legal-content h1 {
       margin: 0 0 6px;
-      font-size: 22px;
+      font-size: clamp(24px, 2.2vw, 30px);
       font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
       color: var(--fg);
     }
 
-    .legal .updated {
-      font-size: 12px;
+    .legal-content .updated {
+      font-size: 12.5px;
       color: var(--fg-dim);
-      margin: 0 0 28px;
+      margin: 0 0 32px;
     }
 
-    .legal-section + .legal-section {
-      margin-top: 24px;
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 36px;
     }
 
-    .legal h2 {
-      margin: 0 0 6px;
-      font-size: 14.5px;
+    .legal-section h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
       color: var(--fg);
     }
 
-    .legal p {
+    .legal-section p {
       margin: 0 0 10px;
-      max-width: 780px;
       font-size: 13.5px;
-      line-height: 1.65;
-      color: rgba(244, 245, 248, 0.75);
+      line-height: 1.62;
+      color: rgba(244, 245, 248, 0.74);
+      text-wrap: pretty;
     }
 
-    .legal p:last-child {
+    .legal-section p:last-child {
       margin-bottom: 0;
     }
 
-    .legal strong {
+    .legal-section strong {
       color: var(--fg);
       font-weight: 500;
     }
 
-    .legal a {
+    .legal-section a {
       color: var(--fg);
       text-decoration: underline;
       text-decoration-color: rgba(244, 245, 248, 0.28);
       text-underline-offset: 3px;
     }
 
-    .legal a:hover {
+    .legal-section a:hover {
       text-decoration-color: var(--fg);
+    }
+
+    .legal-photo {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .legal-photo img {
+      display: block;
+      width: min(390px, 100%);
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      filter: brightness(0.94) contrast(1.02);
     }
 
     .legal-footer {
@@ -144,50 +166,47 @@
       gap: 16px;
     }
 
-    @media (max-width: 960px) {
-      .legal {
-        flex-direction: column;
-        gap: 28px;
+    @media (max-width: 980px) {
+      .legal-stage {
+        align-items: flex-start;
+        padding: 28px 0 36px;
       }
 
-      .legal-content {
-        flex: 0 0 auto;
+      .legal-spread {
+        grid-template-columns: 1fr;
+        gap: 32px;
       }
 
       .legal-photo {
-        flex: 0 0 auto;
         justify-content: center;
       }
 
       .legal-photo img {
-        width: min(300px, 100%);
+        width: min(320px, 100%);
       }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 640px) {
       .legal-wrap {
-        padding: 16px 16px 36px;
+        padding: 16px 16px 32px;
       }
 
-      .legal {
-        padding: 24px 0 32px;
+      .legal-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
       }
 
-      .legal h1 {
-        font-size: 21px;
-      }
-
-      .legal .updated {
+      .legal-content .updated {
         margin-bottom: 24px;
-      }
-
-      .legal-section + .legal-section {
-        margin-top: 20px;
       }
 
       .back-btn {
         height: 34px;
         font-size: 12.5px;
+      }
+
+      .legal-photo img {
+        width: min(280px, 100%);
       }
     }
   </style>
@@ -196,38 +215,43 @@
   <div class="wrap legal-wrap">
     <header class="legal-header">
       <a href="./" class="back-btn">&larr; Back to deals</a>
+      <a href="about.html" class="header-link">About Me</a>
     </header>
 
-    <main class="legal">
-      <div class="legal-content">
-        <h1>Privacy Policy &amp; Disclaimer</h1>
-        <div class="updated">Last updated: 24 Dec 2026</div>
+    <main class="legal-stage">
+      <div class="legal-spread">
+        <div class="legal-content">
+          <h1>Privacy Policy &amp; Disclaimer</h1>
+          <div class="updated">Updated 24 Dec 2026</div>
 
-        <section class="legal-section">
-          <h2>Privacy</h2>
-          <p><strong>aryanpcs.com</strong> does not collect, store, or sell personal data. There are no tracking cookies, no analytics, no ads, and no user accounts.</p>
-          <p>This site is hosted statically on GitHub Pages. Standard server logs (such as IP address and user agent) may be processed by GitHub Pages and Google Fonts when loading static assets.</p>
-        </section>
+          <div class="legal-grid">
+            <section class="legal-section">
+              <h2>Privacy</h2>
+              <p><strong>aryanpcs.com</strong> collects, stores, and sells zero personal data: no tracking cookies, analytics, ads, or user accounts.</p>
+              <p>Hosted statically on GitHub Pages. Standard server logs (IP address and user agent) may be processed by GitHub Pages and Google Fonts when loading static assets.</p>
+            </section>
 
-        <section class="legal-section">
-          <h2>External Links</h2>
-          <p>Product links go directly to PBTech (<a href="https://www.pbtech.co.nz/" target="_blank" rel="noopener noreferrer">pbtech.co.nz</a>). Support and social links go to Revolut (<a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer">revolut.me/aryann06</a>) and the respective social platforms. External sites operate under their own privacy policies and terms.</p>
-        </section>
+            <section class="legal-section">
+              <h2>External Links</h2>
+              <p>Product links go directly to PBTech (<a href="https://www.pbtech.co.nz/" target="_blank" rel="noopener noreferrer">pbtech.co.nz</a>). Support and social links go to Revolut (<a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer">revolut.me/aryann06</a>) and each social platform under their own policies.</p>
+            </section>
 
-        <section class="legal-section">
-          <h2>Disclaimer &amp; Pricing Accuracy</h2>
-          <p><strong>aryanpcs.com is an independent community project and is not affiliated with, endorsed by, or sponsored by PBTech.</strong> All product names, trademarks, and prices belong to their respective owners.</p>
-          <p>Prices (NZD inc. GST), discounts, promo codes, and stock availability are indexed periodically from public PBTech listings and provided as-is with no warranty. Prices and stock can change or sell out at any time; always verify the final price and promo code on PBTech before buying.</p>
-        </section>
+            <section class="legal-section">
+              <h2>Disclaimer &amp; Pricing</h2>
+              <p><strong>Independent community project, not affiliated with or endorsed by PBTech.</strong> All trademarks and prices belong to their respective owners.</p>
+              <p>Prices (NZD inc. GST), discounts, promo codes, and stock are indexed periodically from public PBTech listings and provided as-is. Always verify the final price on PBTech before buying.</p>
+            </section>
 
-        <section class="legal-section">
-          <h2>Contact</h2>
-          <p>Built by <strong>Aryan N</strong> (New Zealand). For feedback, corrections, or removal requests, reach out via any of the social links below.</p>
-        </section>
-      </div>
+            <section class="legal-section">
+              <h2>Contact</h2>
+              <p>Built by <strong>Aryan N</strong> in New Zealand. Send feedback, corrections, or removal requests via any of the social links below.</p>
+            </section>
+          </div>
+        </div>
 
-      <div class="legal-photo">
-        <img src="kohaze.png" alt="Kohaze" width="380" height="380" />
+        <div class="legal-photo">
+          <img src="kohaze.png" alt="Kohaze" width="390" height="390" />
+        </div>
       </div>
     </main>
 
