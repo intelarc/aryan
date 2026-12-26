@@ -50,6 +50,38 @@
     .legal {
       flex: 1;
       padding: 28px 0 36px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
+    .legal-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .legal-photo {
+      flex: 0 0 auto;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .legal-photo img {
+      display: block;
+      width: 340px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    .legal-photo figcaption {
+      font-size: 12px;
+      color: var(--fg-dim);
     }
 
     .legal h1 {
@@ -116,18 +148,23 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 16px;
     }
 
-    .legal-footer .shielded-link {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 0;
-    }
+    @media (max-width: 960px) {
+      .legal {
+        flex-direction: column;
+        gap: 28px;
+      }
 
-    .legal-footer .shielded-link:hover {
-      opacity: 1 !important;
+      .legal-photo {
+        align-items: flex-start;
+      }
+
+      .legal-photo img {
+        width: 260px;
+      }
     }
 
     @media (max-width: 720px) {
@@ -165,30 +202,37 @@
     </header>
 
     <main class="legal">
-      <h1>Privacy Policy &amp; Disclaimer</h1>
-      <div class="updated">Last updated: 24 Dec 2026</div>
+      <div class="legal-content">
+        <h1>Privacy Policy &amp; Disclaimer</h1>
+        <div class="updated">Last updated: 24 Dec 2026</div>
 
-      <section class="legal-section">
-        <h2>Privacy</h2>
-        <p><strong>aryanpcs.com</strong> does not collect, store, or sell personal data. There are no tracking cookies, no analytics, no ads, and no user accounts.</p>
-        <p>This site is hosted statically on GitHub Pages. Standard server logs (such as IP address and user agent) may be processed by GitHub Pages and Google Fonts when loading static assets.</p>
-      </section>
+        <section class="legal-section">
+          <h2>Privacy</h2>
+          <p><strong>aryanpcs.com</strong> does not collect, store, or sell personal data. There are no tracking cookies, no analytics, no ads, and no user accounts.</p>
+          <p>This site is hosted statically on GitHub Pages. Standard server logs (such as IP address and user agent) may be processed by GitHub Pages and Google Fonts when loading static assets.</p>
+        </section>
 
-      <section class="legal-section">
-        <h2>External Links</h2>
-        <p>Product links go directly to PBTech (<a href="https://www.pbtech.co.nz/" target="_blank" rel="noopener noreferrer">pbtech.co.nz</a>). Support and social links go to Revolut (<a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer">revolut.me/aryann06</a>) and the respective social platforms. External sites operate under their own privacy policies and terms.</p>
-      </section>
+        <section class="legal-section">
+          <h2>External Links</h2>
+          <p>Product links go directly to PBTech (<a href="https://www.pbtech.co.nz/" target="_blank" rel="noopener noreferrer">pbtech.co.nz</a>). Support and social links go to Revolut (<a href="https://revolut.me/aryann06" target="_blank" rel="noopener noreferrer">revolut.me/aryann06</a>) and the respective social platforms. External sites operate under their own privacy policies and terms.</p>
+        </section>
 
-      <section class="legal-section">
-        <h2>Disclaimer &amp; Pricing Accuracy</h2>
-        <p><strong>aryanpcs.com is an independent community project and is not affiliated with, endorsed by, or sponsored by PBTech.</strong> All product names, trademarks, and prices belong to their respective owners.</p>
-        <p>Prices (NZD inc. GST), discounts, promo codes, and stock availability are indexed periodically from public PBTech listings and provided as-is with no warranty. Prices and stock can change or sell out at any time; always verify the final price and promo code on PBTech before buying.</p>
-      </section>
+        <section class="legal-section">
+          <h2>Disclaimer &amp; Pricing Accuracy</h2>
+          <p><strong>aryanpcs.com is an independent community project and is not affiliated with, endorsed by, or sponsored by PBTech.</strong> All product names, trademarks, and prices belong to their respective owners.</p>
+          <p>Prices (NZD inc. GST), discounts, promo codes, and stock availability are indexed periodically from public PBTech listings and provided as-is with no warranty. Prices and stock can change or sell out at any time; always verify the final price and promo code on PBTech before buying.</p>
+        </section>
 
-      <section class="legal-section">
-        <h2>Contact</h2>
-        <p>Built by <strong>Aryan N</strong> (New Zealand). For feedback, corrections, or removal requests, reach out via any of the social links below.</p>
-      </section>
+        <section class="legal-section">
+          <h2>Contact</h2>
+          <p>Built by <strong>Aryan N</strong> (New Zealand). For feedback, corrections, or removal requests, reach out via any of the social links below.</p>
+        </section>
+      </div>
+
+      <figure class="legal-photo">
+        <img src="kohaze.png" alt="Kohaze" width="340" height="340" />
+        <figcaption>Kohaze</figcaption>
+      </figure>
     </main>
 
     <footer class="footer legal-footer">
